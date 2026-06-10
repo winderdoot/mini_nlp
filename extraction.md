@@ -74,7 +74,7 @@ Sposób, w jaki model uczy się dopasowywać słowa kluczowe do streszczeń, zal
 
 #### A. CosineSimilarityLoss (CSL)
 
-Funkcja ta traktuje zadanie jako problem **regresji**. Wymaga ona podania par tekstów oraz konkretnej wartości liczbowej (oceny), która określa, jak bardzo te teksty są ze sobą powiązane.
+Funkcja ta traktuje zadanie jako problem **regresji**. Wynika to z faktu, że model analizuje pojedynczą, odizolowaną parę tekstów i dąży do przewidzenia precyzyjnej wartości na osi liczbowej, która opisuje ich relację. Wymaga ona podania par tekstów oraz konkretnej wartości liczbowej (oceny), która określa, jak bardzo te teksty są ze sobą powiązane.
 
 * Dla każdego streszczenia tworzone są dwa rodzaje par:
     1.  **Para pozytywna:** (Streszczenie + prawdziwa fraza kluczowa) z oceną `1.0`.
@@ -84,8 +84,56 @@ Funkcja ta traktuje zadanie jako problem **regresji**. Wymaga ona podania par te
 
 #### B. MultipleNegativesRankingLoss (MNRL)
 
-Funkcja ta traktuje zadanie jako problem **klasyfikacji**.
+Funkcja ta traktuje zadanie jako problem **klasyfikacji** wieloklasowej. Model nie dąży tutaj do dopasowania wyniku do sztywnej wartości liczbowej dla pojedynczej pary, lecz działa jak w teście wielokrotnego wyboru. Jego jedynym celem jest poprawne wskazanie (sklasyfikowanie) jednej właściwej frazy kluczowej spośród zbioru wielu niepasujących kandydatów podsuniętych w tej samej paczce danych.
 
 * W tym przypadku przygotowuje się wyłącznie pary pozytywne (Streszczenie + prawdziwa fraza kluczowa). Model nie potrzebuje sztucznie i losowo dobieranych negatywów.
 * Podczas treningu dane są przetwarzane w batchach o rozmiarze $B$ (np. 16 lub 32). Dla danego streszczenia z paczki, jego prawdziwa fraza kluczowa jest traktowana jako jedyny poprawny cel (pozytyw). Wszystkie pozostałe $B-1$ fraz kluczowych należących do *innych* streszczeń przetwarzanych w tym samym batchu automatycznie stają się dla niego przykładami negatywnymi.
 * **Cel treningu:** Model uczy się maksymalizować podobieństwo poprawnej pary, jednocześnie minimalizując podobieństwo do wszystkich pozostałych fraz występujących w danym batchu. 
+
+### 4. Wyniki eksperymentów
+
+Modele zostały przetestowane w dwóch różnych wariantach działania:
+1. **"Top 10":** Model zawsze wybiera dokładnie 10 najwyżej ocenionych fraz kluczowych.
+2. **"Threshold = 0.57":** Model zwraca tylko te frazy, których podobieństwo cosinusowe do dokumentu wynosi co najmniej 0.57 (wartość graniczna wybrana na oko, tak aby modele zwracały sensowną liczbę słów).
+
+| Zbiór Danych | Model | Strategia | Precyzja (Precision) | Czułość (Recall) | Wynik F1 (F1-Score) |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| **Inspec** | Model Bazowy | Top 10 | 0.2714 | 0.5206 | **0.3568** |
+| | Model Bazowy | Threshold = 0.57 | 0.2525 | 0.2512 | 0.2519 |
+| | Inspec_CSL | Top 10 | 0.2428 | 0.4920 | 0.3251 |
+| | Inspec_CSL | Threshold = 0.57 | 0.1571 | 0.1571 | 0.1571 |
+| | Inspec_MNRL | Top 10 | 0.2092 | 0.4225 | 0.2798 |
+| | Inspec_MNRL | Threshold = 0.57 | 0.1852 | 0.1586 | 0.1709 |
+| --- | --- | --- | --- | --- | --- |
+| **KP20k** | KP20k_CSL | Top 10 | 0.1171 | 0.5786 | **0.1948** |
+| | Model Bazowy | Top 10 | 0.1129 | 0.5781 | 0.1889 |
+| | Model Bazowy | Threshold = 0.57 | 0.1165 | 0.1164 | 0.1164 |
+| | KP20k_MNRL | Top 10 | 0.0974 | 0.4916 | 0.1625 |
+| | KP20k_MNRL | Threshold = 0.57 | 0.0818 | 0.0793 | 0.0806 |
+| | KP20k_CSL | Threshold = 0.57 | 0.0533 | 0.0533 | 0.0533 |
+
+<img src="sbert_evaluation.png" alt="Wykres ewaluacji" style="width: 60%;">
+
+---
+
+### 5. Wnioski
+
+#### A. Względny sukces fine tuningu na dużym zbiorze (KP20k)
+W strategii "Top 10" **model `KP20k_CSL` (F1: 0.1948) pomyślnie prześcignął czysty Model Bazowy (F1: 0.1889)**. Nie jest to co prawda duża różnica, ale sugeruje to że
+przy odpowiednio dużej liczbie danych treningowych (jak w KP20k), dodatkowe trenowanie (fine-tuning) ma sens i pozwala modelowi lepiej zrozumieć specyfikę wyciągania słów kluczowych niż w przypadku ogólnego modelu startowego.
+
+#### B. "Top 10" wygrywa z progiem pewności
+Przy pórównywaniu tych wariantów należy mieć na uwadze że w obu przypadkach nasze metryki mierzą trochę coś innego.
+Natomiast jeśli wierzyć liczbom, to możemy uznać, że **strategia wyciągania sztywnej liczby 10 słów kluczowych radzi sobie znacznie lepiej** we wszystkich modelach.
+* Przy sztywnym progu podobieństwa (`0.57`) drastycznie spada czułość/recall (bo na sztywno dość wysoko ustawiliśmy próg)
+* Modele w trybie progowym stają się zbyt ostrożne i zwracają bardzo mało fraz, przez co "gubią" wiele poprawnych słów kluczowych (Recall na poziomie 5-15% dla modeli douczanych). 
+* Wyjątkiem jest Model Bazowy, który w trybie progowym zachowuje stabilność (F1: 0.2519 na Inspec oraz 0.1164 na KP20k), co świadczy o jego bardzo dobrze skalibrowanej domyślnej przestrzeni wektorowej.
+
+Tak naprawdę powinniśmy przetestować więcej wariantów, z różnymi wartościami progu, ale ocena modeli na dużym zbiorze KP20K potrafi trwać kilka godzin.
+
+#### C. CosineSimilarityLoss (CSL) wygrywa z MNRL
+W strategii "Top 10" **funkcja CSL okazała się lepsza od MNRL na obu zbiorach danych** (`0.3251` vs `0.2798` na Inspec oraz `0.1948` vs `0.1625` na KP20k). 
+Oznacza to, że precyzyjne uczenie modelu relacji pozytyw/negatyw poprzez bezpośrednie sterowanie wartością podobieństwa cosinusowego (regresja) dało modelowi lepsze wyczucie niuansów semantycznych w parze dokument-fraza niż podejście czysto rankingowe z paczki (MNRL). Być może źle zastosowaliśmy metodę MNRL.
+
+#### D. Douczanie na małym zbiorze
+Na mniejszym zbiorze *Inspec* Model Bazowy wciąż pozostaje niedościgniony (F1: 0.3568). Potwierdza to regułę, że dla mniejszych zasobów danych tekstowych architektura `all-MiniLM-L6-v2` posiada tak dobre wektory startowe, że próba jej douczania na małej próbie (zbiór Inspec) prowadzi do lekkiego rozregulowania modelu i spadku jakości (tzw. overfitting do małego zbioru).

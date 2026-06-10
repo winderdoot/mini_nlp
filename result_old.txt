@@ -1,0 +1,40 @@
+KP20L MNRL evalutaion
+Average Metrics (N=20000)
+=========================================
+Av Precision: 0.0919
+Av Recall:    0.4458
+F1 Score:     0.1523
+=========================================
+
+Training finished.
+KP20L CSL evalutaion
+Average Metrics (N=20000)
+=========================================
+Av Precision: 0.0516
+Av Recall:    0.2179
+F1 Score:     0.0834
+=========================================
+
+Model inspec-CSL evalutaion
+Average Metrics (N=500)
+=========================================
+Av Precision: 0.1952
+Av Recall: 0.3958
+F1 Score: 0.2615
+=========================================
+
+Model inspec-MNRL evalutaion
+Average Metrics (N=500)
+=========================================
+Av Precision: 0.1594
+Av Recall: 0.3177
+F1 Score: 0.2123
+=========================================
+
+Model Base evalutaion
+Average Metrics (N=500)
+=========================================
+Av Precision: 0.2280
+Av Recall: 0.4501
+F1 Score: 0.3027
+========================================= 

@@ -1,0 +1,93 @@
+INSPEC:
+
+Inspec_CSL
+Average Metrics (Test_N=500, top 10)
+=========================================
+Av Precision: 0.2428
+Av Recall:    0.4920
+F1 Score:     0.3251
+=========================================
+Inspec_CSL
+Average Metrics (Test_N=500, threshold = 0.57)
+=========================================
+Av Precision: 0.1571
+Av Recall:    0.1571
+F1 Score:     0.1571
+=========================================
+
+Inspec_MNRL
+Average Metrics (Test_N=500, top 10)
+=========================================
+Av Precision: 0.2092
+Av Recall:    0.4225
+F1 Score:     0.2798
+=========================================
+Inspec_MNRL
+Average Metrics (Test_N=500, threshold = 0.57)
+=========================================
+Av Precision: 0.1852
+Av Recall:    0.1586
+F1 Score:     0.1709
+=========================================
+
+Base_model
+Average Metrics (Test_N=500, top 10)
+=========================================
+Av Precision: 0.2714
+Av Recall:    0.5206
+F1 Score:     0.3568
+=========================================
+Base_model
+Average Metrics (Test_N=500, threshold = 0.57)
+=========================================
+Av Precision: 0.2525
+Av Recall:    0.2512
+F1 Score:     0.2519
+=========================================
+
+KP20K:
+
+KP20k_MNRL
+Average Metrics (Test_N=20000, top 10)
+=========================================
+Av Precision: 0.0974
+Av Recall:    0.4916
+F1 Score:     0.1625
+=========================================
+KP20k_MNRL
+Average Metrics (Test_N=20000, threshold = 0.57)
+=========================================
+Av Precision: 0.0818
+Av Recall:    0.0793
+F1 Score:     0.0806
+=========================================
+
+KP20k_CSL
+Average Metrics (Test_N=20000, top 10)
+=========================================
+Av Precision: 0.1171
+Av Recall:    0.5786
+F1 Score:     0.1948
+=========================================
+KP20k_CSL
+Average Metrics (Test_N=20000, threshold = 0.57)
+=========================================
+Av Precision: 0.0533
+Av Recall:    0.0533
+F1 Score:     0.0533
+=========================================
+
+Base_model
+Average Metrics (Test_N=20000, top 10)
+=========================================
+Av Precision: 0.1129
+Av Recall:    0.5781
+F1 Score:     0.1889
+=========================================
+Base_model
+Average Metrics (Test_N=20000, threshold = 0.57)
+=========================================
+Av Precision: 0.1165
+Av Recall:    0.1164
+F1 Score:     0.1164
+=========================================
